@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Pre-commit hook (CLAUDE.md §5 rule 3). Enable once per clone: `make hooks`.
+#   1. refuses to commit any .env file except .env.example;
+#   2. runs gitleaks on the staged changes (fails closed when gitleaks is missing);
+#   3. runs copy-lint when the offchain dependencies are installed (CI always runs it).
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+gitleaks=${GITLEAKS:-gitleaks}
+
+env_files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$' || true)
+if [[ -n "$env_files" ]]; then
+  echo "pre-commit: refusing to commit env files (secrets live only in .env, which is git-ignored):" >&2
+  echo "$env_files" >&2
+  exit 1
+fi
+
+if ! command -v "$gitleaks" >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks not found. Install it (see README, 'Developer setup') or set GITLEAKS=/path/to/gitleaks." >&2
+  exit 1
+fi
+"$gitleaks" git --pre-commit --staged --config "$root/.gitleaks.toml" --redact --no-banner --exit-code 1 "$root"
+
+if [[ -f "$root/scripts/copy-lint.mjs" && -d "$root/offchain/node_modules/typescript" ]]; then
+  node "$root/scripts/copy-lint.mjs"
+fi

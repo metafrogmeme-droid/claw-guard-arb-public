@@ -1,0 +1,89 @@
+{
+  "chainId": 421614,
+  "guard": "C",
+  "method": "chain-rpc",
+  "notAFoundryReceipt": true,
+  "record": "deployments/421614-C.json",
+  "rpc": "https://sepolia-rollup.arbitrum.io/rpc",
+  "rpcMethods": [
+    "eth_chainId",
+    "eth_getTransactionByHash",
+    "eth_getTransactionReceipt",
+    "eth_getCode",
+    "eth_getBlockByNumber"
+  ],
+  "checkedAt": "2026-11-08T03:44:22.282Z",
+  "deployer": "0xeD212C94E16F3C603d4eF20D9f7ab9d8C779763a",
+  "contracts": [
+    {
+      "key": "engine",
+      "contractName": "PolicyEngineSol",
+      "address": "0x9A0B1394AC164CC8aF1EaE8190369bA496Ba9D31",
+      "creationTx": "0xe41e2b2cc850284f5ee58b6a4a9065d5f0ee970b1fbef83d826aa71f6ddf5332",
+      "block": 325615201,
+      "status": "0x1",
+      "to": null,
+      "sender": "0xeD212C94E16F3C603d4eF20D9f7ab9d8C779763a",
+      "nonce": 94,
+      "receiptContractAddress": "0x9A0B1394AC164CC8aF1EaE8190369bA496Ba9D31",
+      "directTopLevelCreate": true,
+      "createAddressFromSenderAndNonce": true,
+      "codeBytes": 2340,
+      "codeKeccak256": "0x30f8481243b11d40b9f129569b59ac55c70adec35e8187a652ef26b08749ec6c"
+    },
+    {
+      "key": "guard",
+      "contractName": "ClawGuard",
+      "address": "0xe57902091Ee190fA01CF760657caA61DAf7f639A",
+      "creationTx": "0xdda3d6bfcfbfc8f1ec54500f346748fcfb4d3e1d2b58896df802be6ee288148e",
+      "block": 325615210,
+      "status": "0x1",
+      "to": null,
+      "sender": "0xeD212C94E16F3C603d4eF20D9f7ab9d8C779763a",
+      "nonce": 95,
+      "receiptContractAddress": "0xe57902091Ee190fA01CF760657caA61DAf7f639A",
+      "directTopLevelCreate": true,
+      "createAddressFromSenderAndNonce": true,
+      "codeBytes": 12182,
+      "codeKeccak256": "0x360097f41a3d8783fd74d2952b1499a689d8827aa3e8676d88f9c1e873059fab"
+    },
+    {
+      "key": "venue",
+      "contractName": "MockPerpVenue",
+      "address": "0xFb6cAF614d52bD3bDBcfeA9b2054b83336Cb0d09",
+      "creationTx": "0xeedbcefa9a8c1a45227e243abf7290012831a4180cd5598dd6ffda5506006909",
+      "block": 325615220,
+      "status": "0x1",
+      "to": null,
+      "sender": "0xeD212C94E16F3C603d4eF20D9f7ab9d8C779763a",
+      "nonce": 96,
+      "receiptContractAddress": "0xFb6cAF614d52bD3bDBcfeA9b2054b83336Cb0d09",
+      "directTopLevelCreate": true,
+      "createAddressFromSenderAndNonce": true,
+      "codeBytes": 636,
+      "codeKeccak256": "0xbd28e8a90e8d5feff05d297bdcc3ef6eeb7aa9f7845e49bd09117296ede48c94"
+    },
+    {
+      "key": "token",
+      "contractName": "TestToken",
+      "address": "0xd70405b6058bE2144C760CEF43a018815a939DEE",
+      "creationTx": "0x72233858c27dcf493720db70e779b766b0523e46549b261a5ea8531befae5411",
+      "block": 325615227,
+      "status": "0x1",
+      "to": null,
+      "sender": "0xeD212C94E16F3C603d4eF20D9f7ab9d8C779763a",
+      "nonce": 97,
+      "receiptContractAddress": "0xd70405b6058bE2144C760CEF43a018815a939DEE",
+      "directTopLevelCreate": true,
+      "createAddressFromSenderAndNonce": true,
+      "codeBytes": 1955,
+      "codeKeccak256": "0x85641ab60133646285022b8aef972b35dd7a7e5881a0b745e5f9802fb6c67ee9"
+    }
+  ],
+  "limitations": [
+    "Read from one public RPC endpoint at one point in time; not a Foundry broadcast receipt, which is not committed (contracts/broadcast/*/421614/ is git-ignored).",
+    "No explorer cross-check: the explorer API was not reachable from the checking environment.",
+    "Deployed code is present but not compared with a pinned build; size and keccak256 are recorded for that comparison.",
+    "Contract names come from deployments/421614-C.json and the Deploy.s.sol order (engine, guard, venue, token); the chain does not store names."
+  ]
+}

@@ -1,0 +1,43 @@
+# Foundry config for Claw Guard on Arbitrum. Prototype. Not audited.
+# Deploy chains: anvil and Arbitrum Sepolia; Arbitrum One only with MAINNET_GO=yes outside CI (script/DeployGuards.sol).
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.39"
+# Arbitrum supports Cancun opcodes; pinned so a newer solc default never changes the bytecode target.
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+bytecode_hash = "none"
+cbor_metadata = false
+fs_permissions = [
+  { access = "read", path = "../demo" },
+  { access = "read", path = "./test/fixtures" },
+  { access = "read-write", path = "../deployments" },
+]
+remappings = ["forge-std/=lib/forge-std/src/", "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"]
+
+[profile.default.fuzz]
+runs = 10000
+seed = "0x4152420"
+
+[profile.default.invariant]
+runs = 256
+depth = 64
+# Every handler action is valid input, so any revert is a bug: fail on it.
+fail_on_revert = true
+
+[profile.ci]
+# Same settings; CI prints more detail.
+verbosity = 2
+
+[fmt]
+line_length = 120
+tab_width = 4
+bracket_spacing = false
+int_types = "long"
+quote_style = "double"
+number_underscore = "thousands"

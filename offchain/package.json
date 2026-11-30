@@ -1,0 +1,40 @@
+{
+  "name": "claw-guard-arb-offchain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claw Guard on Arbitrum: off-chain tools (cg-keys now; SDK, scripted agent and demo from M3). Prototype. Test networks only. Not audited.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2 <23"
+  },
+  "scripts": {
+    "cg-keys": "tsx src/cli/cg_keys.ts",
+    "demo-mainnet": "tsx src/cli/demo_mainnet.ts",
+    "demo": "tsx src/cli/demo.ts",
+    "demo-sepolia": "tsx src/cli/demo_sepolia.ts",
+    "verify-sepolia": "tsx src/cli/verify_sepolia.ts",
+    "verify-mainnet": "tsx src/cli/verify_mainnet.ts",
+    "pause-mainnet": "tsx src/cli/pause_mainnet.ts",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "gen-vectors": "tsx src/cli/gen_vectors.ts",
+    "engine-diff": "tsx src/cli/engine_diff.ts",
+    "stylus-sepolia": "tsx src/cli/stylus_sepolia.ts",
+    "engine-gas": "tsx src/cli/engine_gas.ts",
+    "redeploy-sepolia": "tsx src/cli/redeploy_sepolia.ts"
+  },
+  "dependencies": {
+    "tsx": "4.23.15",
+    "viem": "2.57.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.5",
+    "eslint": "10.12.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.2",
+    "vitest": "5.0.5"
+  }
+}

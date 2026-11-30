@@ -1,0 +1,52 @@
+# gitleaks rules for Claw Guard on Arbitrum (CLAUDE.md §5 rule 3).
+# Test networks only: no real key is ever committed. Default rules stay on; the rules below add
+# the secret formats this project handles. Design ported from the NEAR Claw Guard repo.
+#   gitleaks git --config .gitleaks.toml .                     # history (CI, fetch-depth 0)
+#   gitleaks dir --config .gitleaks-dir.toml .                 # working tree
+#   gitleaks git --pre-commit --staged --config .gitleaks.toml # .githooks/pre-commit
+# scripts/gitleaks-selftest.sh checks every rule against random values made at run time.
+# The EVM key rule is keyword-gated: tx hashes, keccak digests and storage slots are bare 32-byte
+# hex too, and must not match; `OWNER_PRIVATE_KEY=0x…`, `privateKey: "0x…"` and friends do.
+
+title = "Claw Guard on Arbitrum gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "evm-private-key-assignment"
+description = "EVM private key (32 bytes hex) assigned to a key-like name: PRIVATE_KEY, privateKey, --private-key, secret, priv, pk, sk"
+regex = '''(?i)(?:private[_-]?key|secret|priv|(?:^|[^a-z0-9])(?:pk|sk))[a-z0-9_-]{0,24}[^a-z0-9\n]{0,5}["'=: ]+(?:0x)?([0-9a-f]{64})(?:[^0-9a-z]|$)'''
+secretGroup = 1
+keywords = ["private", "secret", "priv", "pk", "sk"]
+tags = ["key", "evm"]
+
+[[rules]]
+id = "mnemonic-assignment"
+description = "BIP-39 mnemonic (12-24 lowercase words) assigned to MNEMONIC / seed phrase"
+regex = '''(?i)(?:mnemonic|seed[_ -]?phrase)[a-z0-9_]{0,16}["'=: ]+((?:[a-z]{3,8}\s+){11,23}[a-z]{3,8})'''
+secretGroup = 1
+keywords = ["mnemonic", "seed"]
+tags = ["key", "evm"]
+
+[[rules]]
+id = "rpc-url-with-key"
+description = "RPC URL with an API key in the path (Alchemy /v2/<key>, Infura /v3/<key>, QuickNode and similar)"
+regex = '''https?://[a-z0-9.-]+\.(?:alchemy\.com|infura\.io|quiknode\.pro|ankr\.com|blastapi\.io|chainstack\.com)/(?:v[23]/)?([A-Za-z0-9_-]{24,})'''
+secretGroup = 1
+keywords = ["alchemy", "infura", "quiknode", "ankr", "blastapi", "chainstack"]
+tags = ["key", "rpc"]
+
+[[rules]]
+id = "explorer-api-key"
+description = "Arbiscan / Etherscan API key (34 uppercase letters and digits)"
+regex = '''(?i)(?:arbiscan|etherscan)[a-z0-9_-]{0,16}["'=: ]+([A-Z0-9]{34})(?:[^A-Za-z0-9]|$)'''
+secretGroup = 1
+keywords = ["arbiscan", "etherscan"]
+tags = ["key", "explorer"]
+
+[[allowlists]]
+description = "Public 20-byte EVM addresses are not secrets; a private key is 32 bytes"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^0x[0-9a-fA-F]{40}$''']

@@ -1,0 +1,16 @@
+{
+  "_comment": "Test fixture for DeployScriptTest: the demo rules in base units (sizes 1e-8, quote amounts 1e-6, token raw units with 6 decimals).",
+  "markets": [
+    { "name": "BTC", "maxSize": "1000000" },
+    { "name": "ETH", "maxSize": "10000000" }
+  ],
+  "maxOrderNotional": "500000000",
+  "dailyCap": "1200000000",
+  "maxOrdersPerDay": 10,
+  "maxLeverage": 3,
+  "confirmAbove": "300000000",
+  "expiresInSeconds": 604800,
+  "maxPerTransfer": "5000000",
+  "receivers": ["0x1111111111111111111111111111111111111111"],
+  "vaultFunding": "100000000"
+}

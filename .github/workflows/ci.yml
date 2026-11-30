@@ -1,0 +1,519 @@
+# CI for Claw Guard on Arbitrum. Prototype. Not audited.
+#
+# Offline checks only: no repository secrets, no RPC, no deploy job, ever. A mainnet deploy is never
+# run by CI (CLAUDE.md §5 rule 1). The only token is the read-only GITHUB_TOKEN
+# (`permissions: contents: read`); checkout does not keep it in .git/config.
+#
+# Jobs: contracts (forge fmt, build with warnings denied, lint, test, gas snapshot) · slither · demo ·
+# offchain (eslint, tsc, vitest, cg-keys smoke, demo-mainnet refusal) · web (eslint, tsc, vitest +
+# coverage, build) · web-e2e (Playwright on local anvil) · stylus (Rust engine: fmt, clippy, tests,
+# cargo stylus check on a local Nitro dev node) · audit (npm audit, runtime deps) · copy-lint · gitleaks (full history + rules/hook self-test).
+#
+# Pins: actions by full commit SHA (tag in the comment; resolved with `git ls-remote` on 31 Oct 2026).
+# Foundry v1.7.1, Node from .nvmrc, Python 3.13 with slither-analyzer 0.11.6 / crytic-compile 0.4.2,
+# gitleaks v8.30.1 built with `go install` (module checksums
+# verified through sum.golang.org), Go 1.27.2. No gitleaks-action, so no licence key is involved.
+
+name: ci
+
+# Pull requests and main only: a branch push that has a PR would otherwise run every job twice (once
+# for the push, once for the PR). workflow_dispatch runs CI by hand on any branch without a PR.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  FOUNDRY_VERSION: v1.7.1
+  GITLEAKS_VERSION: v8.30.1
+  CARGO_STYLUS_VERSION: 0.10.10
+
+jobs:
+  contracts:
+    name: contracts (forge fmt, build, test, snapshot)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out (with forge-std and OpenZeppelin submodules)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install Foundry ${{ env.FOUNDRY_VERSION }}
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: forge fmt --check
+        working-directory: contracts
+        run: |
+          forge --version
+          forge fmt --check
+
+      - name: forge build (compiler warnings fail the build)
+        working-directory: contracts
+        run: forge build --sizes --deny warnings
+
+      - name: forge lint
+        working-directory: contracts
+        run: forge lint
+
+      # The SDK is typed by the generated ABIs; they must match this build.
+      - name: Generated ABIs match the build (offchain/src/sdk/abi.ts)
+        run: node scripts/gen-abi.mjs --check
+
+      - name: forge test
+        working-directory: contracts
+        run: forge test -vv
+
+      # Unit tests only: fuzz and invariant gas averages vary between environments.
+      # Regenerate with `make snapshot` (same filter).
+      # CLAUDE.md §4 M2: at least 90% of lines in src/ (branches reported, 90% required as well).
+      - name: Coverage gate (src/)
+        working-directory: contracts
+        run: |
+          forge coverage --report summary --report lcov --no-match-coverage "(test|script|lib)/"
+          node ../scripts/coverage-gate.mjs lcov.info 90 90
+
+      - name: Gas snapshot matches .gas-snapshot
+        working-directory: contracts
+        run: forge snapshot --check --no-match-test "^(testFuzz|invariant)"
+
+  slither:
+    name: slither (static analysis, fails on low and above)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out (with forge-std and OpenZeppelin submodules)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install Foundry ${{ env.FOUNDRY_VERSION }}
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install slither 0.11.6
+        run: python -m pip install --disable-pip-version-check "slither-analyzer==0.11.6" "crytic-compile==0.4.2"
+
+      # src/ and script/ (lib/ and test/ filtered out); see contracts/slither.config.json.
+      - name: slither
+        working-directory: contracts
+        run: slither . --config-file slither.config.json
+
+  offchain:
+    name: offchain (eslint, tsc, vitest, cg-keys smoke)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: offchain/package-lock.json
+
+      - name: npm ci
+        working-directory: offchain
+        run: npm ci --no-audit --no-fund
+
+      - name: eslint
+        working-directory: offchain
+        run: npm run lint
+
+      - name: tsc
+        working-directory: offchain
+        run: npm run typecheck
+
+      - name: vitest
+        working-directory: offchain
+        run: npm test
+
+      # M6 6.2: the shared engine vectors must still be what the TypeScript model produces
+      # (PolicyEngineSol runs them in the contracts job, the Stylus engine in the stylus job).
+      - name: Engine vectors match the model
+        working-directory: offchain
+        run: npm run --silent gen-vectors -- --check
+
+      # The real CLI end to end in a temp folder: keys written at mode 600, only addresses printed,
+      # output passes copy-lint, mainnet refused with exit code 1 and nothing written.
+      - name: cg-keys smoke
+        run: |
+          env_file="$RUNNER_TEMP/smoke/.env"
+          mkdir -p "$(dirname "$env_file")"
+          npm --prefix offchain run --silent cg-keys -- --env-path "$env_file" | tee "$RUNNER_TEMP/cg-keys.out"
+          test "$(stat -c %a "$env_file")" = 600
+          if grep -Eq '[0-9a-fA-F]{64}' "$RUNNER_TEMP/cg-keys.out"; then echo "a key-shaped value was printed" >&2; exit 1; fi
+          node scripts/copy-lint.mjs - < "$RUNNER_TEMP/cg-keys.out"
+          rm -f "$RUNNER_TEMP/smoke2.env"
+          set +e
+          npm --prefix offchain run --silent cg-keys -- --network mainnet --env-path "$RUNNER_TEMP/smoke2.env" 2> "$RUNNER_TEMP/refused.err"
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/refused.err"
+          test "$code" = 1
+          grep -q '^ERR_MAINNET_REFUSED: ' "$RUNNER_TEMP/refused.err"
+          test ! -e "$RUNNER_TEMP/smoke2.env"
+          rm -rf "$RUNNER_TEMP/smoke"
+
+      # CI never runs mainnet: `make demo-mainnet` must refuse here even with MAINNET_GO=yes
+      # (GitHub sets CI=true). Both the Makefile guard and the CLI's own check are exercised.
+      - name: demo-mainnet, verify-mainnet and pause-mainnet refuse in CI
+        run: |
+          test -n "$CI"
+          for cmd in "make demo-mainnet" "npm --prefix offchain run --silent demo-mainnet" "make verify-mainnet" "npm --prefix offchain run --silent verify-mainnet" "make pause-mainnet" "npm --prefix offchain run --silent pause-mainnet"; do
+            set +e
+            MAINNET_GO=yes $cmd 2> "$RUNNER_TEMP/mainnet.err"
+            code=$?
+            set -e
+            cat "$RUNNER_TEMP/mainnet.err"
+            test "$code" != 0
+            grep -q 'ERR_MAINNET_REFUSED: CI never runs mainnet' "$RUNNER_TEMP/mainnet.err"
+          done
+
+      # CI is offline: the Arbitrum Sepolia demo and verification refuse here (M4). The npm form
+      # runs the CLI's own check; the make form is covered by the same CI guard in the Makefile.
+      - name: demo-sepolia, verify-sepolia and redeploy-sepolia refuse in CI
+        run: |
+          test -n "$CI"
+          for cmd in "make demo-sepolia" "make verify-sepolia" "make redeploy-sepolia" "npm --prefix offchain run --silent demo-sepolia" "npm --prefix offchain run --silent verify-sepolia" "npm --prefix offchain run --silent redeploy-sepolia"; do
+            set +e
+            $cmd 2> "$RUNNER_TEMP/sepolia.err"
+            code=$?
+            set -e
+            cat "$RUNNER_TEMP/sepolia.err"
+            test "$code" != 0
+            grep -q 'ERR_CI_REFUSED: CI never runs' "$RUNNER_TEMP/sepolia.err"
+          done
+
+  web:
+    name: web (eslint, tsc, vitest + coverage, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: npm ci
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+
+      - name: eslint (zero warnings)
+        working-directory: web
+        run: npm run lint
+
+      - name: tsc (app and tests)
+        working-directory: web
+        run: npm run typecheck
+
+      # Offline: test/setup.ts fails any real fetch. Coverage >= 90% (lines, branches, functions,
+      # statements) on web/src/core, enforced by vitest.config.ts.
+      - name: vitest with coverage
+        working-directory: web
+        run: npm run coverage
+
+      - name: vite build
+        working-directory: web
+        run: npx vite build
+
+      # THREAT_MODEL T18/T20/T26: no key-shaped value, secret name or non-public env name in the
+      # built app, and the Content-Security-Policy meta tag is present.
+      - name: Bundle scan and CSP
+        working-directory: web
+        run: |
+          node scripts/scanBundle.mjs dist
+          grep -q 'http-equiv="Content-Security-Policy"' dist/index.html
+
+  web-e2e:
+    name: web-e2e (Playwright on a local anvil node)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out (with forge-std and OpenZeppelin submodules)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install Foundry ${{ env.FOUNDRY_VERSION }}
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            offchain/package-lock.json
+            web/package-lock.json
+
+      - name: npm ci (offchain for the demo, web for the app and Playwright)
+        run: |
+          npm ci --prefix offchain --no-audit --no-fund
+          npm ci --prefix web --no-audit --no-fund
+
+      - name: Build contracts
+        working-directory: contracts
+        run: forge build
+
+      # Browsers pinned through the exact @playwright/test version in web/package-lock.json.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('./web/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: Install Chromium for Playwright
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+
+      # Local anvil only: the setup starts anvil, runs the scripted demo, impersonates the demo
+      # roles (no keys) and serves the app built with VITE_CHAIN=anvil.
+      - name: Playwright smokes
+        working-directory: web
+        run: npm run e2e
+
+      - name: The test provider is not in the app build
+        working-directory: web
+        run: |
+          test -d e2e/.dist
+          if grep -rq CLAW_GUARD_E2E_TEST_PROVIDER e2e/.dist; then echo "test provider found in the build" >&2; exit 1; fi
+
+      - name: Upload trace and screenshots (on failure only)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results
+          path: |
+            web/test-results/
+            web/playwright-report/
+          retention-days: 7
+
+  stylus:
+    name: stylus (fmt, clippy, cargo test, wasm build, cargo stylus check, differential test on a local Nitro dev node)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: stylus/policy-engine
+    steps:
+      - name: Check out (with submodules, for forge create in the differential test)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      # Toolchain pinned in stylus/policy-engine/rust-toolchain.toml (rustup on the runner reads it).
+      - name: Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Cache cargo registry, build and cargo-stylus ${{ env.CARGO_STYLUS_VERSION }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/bin/cargo-stylus
+            stylus/policy-engine/target
+          key: stylus-${{ runner.os }}-${{ env.CARGO_STYLUS_VERSION }}-${{ hashFiles('stylus/policy-engine/Cargo.lock', 'stylus/policy-engine/rust-toolchain.toml') }}
+
+      - name: cargo fmt --check
+        run: cargo fmt --check
+
+      - name: cargo clippy (warnings fail)
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: cargo test (rules and ABI selectors)
+        run: cargo test
+
+      - name: wasm build
+        run: cargo build --release --target wasm32-unknown-unknown
+
+      - name: Install cargo-stylus ${{ env.CARGO_STYLUS_VERSION }}
+        run: command -v cargo-stylus >/dev/null || cargo install --locked "cargo-stylus@$CARGO_STYLUS_VERSION"
+
+      # Local node only (scripts/nitro-devnode.sh, image pinned by digest); no public RPC.
+      - name: cargo stylus check
+        run: |
+          ../../scripts/nitro-devnode.sh start
+          cargo stylus check -e http://127.0.0.1:8547
+          ../../scripts/nitro-devnode.sh stop
+
+      - name: Install Foundry ${{ env.FOUNDRY_VERSION }} (forge create, cast)
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: offchain/package-lock.json
+
+      - name: npm ci (offchain, for engine-diff)
+        working-directory: offchain
+        run: npm ci --no-audit --no-fund
+
+      # M6 6.3: both engines deployed on the local dev node (a throwaway key made at runtime, never
+      # stored), every shared vector sent to both with eth_call; any difference fails the job.
+      - name: Differential test (PolicyEngineSol vs Stylus engine, 251 vectors)
+        working-directory: .
+        run: scripts/engine-diff.sh
+
+  audit:
+    name: audit (npm audit, runtime deps, high and above)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # Reads the committed lockfiles; installs nothing.
+      - name: npm audit (web, offchain)
+        run: |
+          for dir in web offchain; do
+            echo "== $dir"
+            npm --prefix "$dir" audit --omit=dev --audit-level=high
+          done
+
+  copy-lint:
+    name: copy-lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: offchain/package-lock.json
+
+      - name: npm ci (offchain, for the TypeScript parser)
+        working-directory: offchain
+        run: npm ci --no-audit --no-fund
+
+      - name: copy-lint
+        run: node scripts/copy-lint.mjs
+
+  demo:
+    name: demo (make demo on anvil)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out (with forge-std and OpenZeppelin submodules)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install Foundry ${{ env.FOUNDRY_VERSION }}
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: offchain/package-lock.json
+
+      - name: npm ci
+        working-directory: offchain
+        run: npm ci --no-audit --no-fund
+
+      # Throwaway keys in memory, a local anvil node, two deployments through Deploy.s.sol, every
+      # decision checked against the plan worked out from demo/rules.json. Exits 1 on any mismatch.
+      - name: make demo
+        run: make demo | tee "$RUNNER_TEMP/demo.out"
+
+      - name: Demo output ends with DEMO OK, passes copy-lint, holds no key-shaped value
+        run: |
+          tail -n 1 "$RUNNER_TEMP/demo.out" | grep -q '^DEMO OK ('
+          node scripts/copy-lint.mjs - < "$RUNNER_TEMP/demo.out"
+          if grep -Eq '[0-9a-fA-F]{64}' "$RUNNER_TEMP/demo.out"; then echo "a key-shaped value was printed" >&2; exit 1; fi
+
+  gitleaks:
+    name: gitleaks (full history + self-test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: "1.27.2"
+          cache: false
+
+      - name: Set up Node from .nvmrc (self-test helper)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install gitleaks ${{ env.GITLEAKS_VERSION }}
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install "github.com/zricethezav/gitleaks/v8@$GITLEAKS_VERSION"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
+
+      - name: gitleaks git (every commit)
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --verbose .
+
+      - name: gitleaks rules and pre-commit hook self-test
+        run: bash scripts/gitleaks-selftest.sh

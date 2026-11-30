@@ -1,0 +1,28 @@
+# gitleaks config for WORKING-TREE scans only, run from the repo root:
+#   gitleaks dir --config .gitleaks-dir.toml .
+# It extends .gitleaks.toml and skips dependencies and build output (git-ignored, never committed).
+# Never use it for history scans: there a force-added file under node_modules/ or out/ must still
+# be reported. A local .env is a real secret file and IS reported by a working-tree scan; that is
+# expected (it is git-ignored and the pre-commit hook refuses to commit it).
+
+title = "Claw Guard on Arbitrum gitleaks config (working tree)"
+
+[extend]
+path = ".gitleaks.toml"
+
+# gitleaks does not carry rule-targeted allowlists through `extend`: repeated from .gitleaks.toml.
+[[allowlists]]
+description = "Public 20-byte EVM addresses are not secrets; a private key is 32 bytes"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^0x[0-9a-fA-F]{40}$''']
+
+[[allowlists]]
+description = "Dependencies and build output are git-ignored and never committed"
+paths = [
+  '''(?:^|/)node_modules/''',
+  '''(?:^|/)\.git/''',
+  '''(?:^|/)contracts/(?:lib|out|cache)/''',
+  '''(?:^|/)target/''',
+  '''(?:^|/)dist/''',
+]

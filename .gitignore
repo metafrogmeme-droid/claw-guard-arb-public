@@ -1,0 +1,36 @@
+# Secrets: keys live only in a local .env. Commit .env.example only.
+.env
+.env.*
+!.env.example
+# Temp files of the atomic .env write (offchain/src/envfile.ts); also matched above, listed on purpose.
+.env.tmp-*
+# Node
+node_modules/
+dist/
+coverage/
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+# Arbitrum Sepolia broadcast files: the hashes that matter are in deployments/421614-demo.json.
+contracts/broadcast/*/421614/
+# Arbitrum One broadcast files: the record is deployments/42161-*.json. demo-mainnet --run refuses
+# while this folder exists, so an interrupted run is never resumed (review G1).
+contracts/broadcast/*/42161/
+# demo-mainnet --run lock (review H3): exists only while a run is going, or after one stopped part-way.
+deployments/42161-run.lock
+contracts/lcov.info
+# Playwright (M5)
+web/test-results/
+web/playwright-report/
+# Rust / Stylus (M6)
+target/
+# Misc
+*.log
+.DS_Store
+
+# Local anvil deployments (Deploy.s.sol output)
+deployments/31337*.json
+web/test-results/
+web/e2e/.dist/
+web/e2e/.state.json

@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# cargo-stylus project file. Networks are not listed here: this crate is checked and deployed only
+# by the operator computer (M6 6.4), never from CI or by the agent.
+[workspace]
+
+[workspace.networks]
+
+[contract]

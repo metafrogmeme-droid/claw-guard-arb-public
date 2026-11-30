@@ -1,0 +1,16 @@
+{
+  "_comment": "Demo rules (CLAUDE.md section 3), in base units: sizes 1e-8 (0.01 BTC = 1000000), quote amounts 1e-6 (500 = 500000000), token raw units with 6 decimals (5 = 5000000). Read by Deploy.s.sol and by the off-chain demo; the demo works out every expected count from these values, so they can change without code changes.",
+  "markets": [
+    { "name": "BTC", "maxSize": "1000000" },
+    { "name": "ETH", "maxSize": "10000000" }
+  ],
+  "maxOrderNotional": "500000000",
+  "dailyCap": "1200000000",
+  "maxOrdersPerDay": 10,
+  "maxLeverage": 3,
+  "confirmAbove": "300000000",
+  "expiresInSeconds": 604800,
+  "maxPerTransfer": "5000000",
+  "receivers": ["0x1111111111111111111111111111111111111111"],
+  "vaultFunding": "100000000"
+}

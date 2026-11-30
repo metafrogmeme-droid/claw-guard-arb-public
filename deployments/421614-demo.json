@@ -1,0 +1,347 @@
+{
+  "chainId": 421614,
+  "startedAt": "2026-11-03T10:21:09.976Z",
+  "owner": "0xeD212C94E16F3C603d4eF20D9f7ab9d8C779763a",
+  "agent": "0xC3340d76E30566BE56dEEdFd1CDea4B9146bc54c",
+  "guardian": "0x2Bb99e29589Cae19fb3B0a45ae164f06143edd3d",
+  "topUps": [],
+  "deployments": [
+    {
+      "label": "A",
+      "engine": "0x3230c0A7B3EE28E3B9332bD6Ce9622e74e972693",
+      "guard": "0x8C156b5005dF5c5b202fA0e4e3648552dd41896C",
+      "venue": "0x3509354Cdc6eA4314cA28BFB7b5Ed6B8D1588326",
+      "token": "0x23aFc1fa0646E73498A5CC77e95f0De4cCFc120F",
+      "txs": [
+        {
+          "hash": "0xe3bd122808c3f48109555ff836630cf8522fbf6e927d3ecef48f4a80ffc49faa",
+          "type": "CREATE",
+          "contractName": "PolicyEngineSol",
+          "contractAddress": "0x3230c0a7b3ee28e3b9332bd6ce9622e74e972693"
+        },
+        {
+          "hash": "0xd422ae7792dad071defe2f9455b6adbac6751cd4fab6961b9ac7c0c50ee6bfbe",
+          "type": "CREATE",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x8c156b5005df5c5b202fa0e4e3648552dd41896c"
+        },
+        {
+          "hash": "0x4ea338d87b76bde5ed90318b1b39553f79cd3604fadcbb69673e8d533f2c1cfa",
+          "type": "CREATE",
+          "contractName": "MockPerpVenue",
+          "contractAddress": "0x3509354cdc6ea4314ca28bfb7b5ed6b8d1588326"
+        },
+        {
+          "hash": "0x5f7776e0d4fe06ee6c7990ed3a84333739019458abe3966677fe0ea87a6d4fcb",
+          "type": "CREATE",
+          "contractName": "TestToken",
+          "contractAddress": "0x23afc1fa0646e73498a5cc77e95f0de4ccfc120f"
+        },
+        {
+          "hash": "0x309e2e5b278a65f489b8240ea348b433ee91dbdfb8134224b0ab7aa8d3e17b1a",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x8c156b5005df5c5b202fa0e4e3648552dd41896c",
+          "fn": "setVenue(address)"
+        },
+        {
+          "hash": "0x89789e7e1ee0f835fbd0b6433ca692a21a5cd85955f2cfee1474564c3279a79c",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x8c156b5005df5c5b202fa0e4e3648552dd41896c",
+          "fn": "setMarket(bytes32,(bool,uint128))"
+        },
+        {
+          "hash": "0x2f45edd3e69af0cbac886dca8de735dda5c533cfba3288aa8b9498e9fa4227e7",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x8c156b5005df5c5b202fa0e4e3648552dd41896c",
+          "fn": "setMarket(bytes32,(bool,uint128))"
+        },
+        {
+          "hash": "0xbe8d9013f1e286caba4f7c1449913c049b78dd532eac89b4d36fa7f0733ad374",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x8c156b5005df5c5b202fa0e4e3648552dd41896c",
+          "fn": "setToken(address,(bool,uint128))"
+        },
+        {
+          "hash": "0xc151aff51ae5bf5205c6c8dd580ebf9cdd43a5fdb0bac436c730c2c16130041c",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x8c156b5005df5c5b202fa0e4e3648552dd41896c",
+          "fn": "setReceiver(address,bool)"
+        },
+        {
+          "hash": "0x6fc4513350a5cf69883c91208a1abe52185bfbd6b13161f4ef26b94de5c3464b",
+          "type": "CALL",
+          "contractName": "TestToken",
+          "contractAddress": "0x23afc1fa0646e73498a5cc77e95f0de4ccfc120f",
+          "fn": "mint(address,uint256)"
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "engine": "0xbbf49225F008607523F62E0C86185Abdda41104c",
+      "guard": "0x4c4f49d6eA3De6aFc89D81DC00D565da84985d85",
+      "venue": "0xD411e2faa1DD97B373A677CeBDC6C1B3a75e17EB",
+      "token": "0x1b7d155dae652ba801Ee3568298CA6502bF21879",
+      "txs": [
+        {
+          "hash": "0xf3cc5f4d2e1b3db32523843301238c2fc97a7ad1e45bdcc280f255a529af5f2c",
+          "type": "CREATE",
+          "contractName": "PolicyEngineSol",
+          "contractAddress": "0xbbf49225f008607523f62e0c86185abdda41104c"
+        },
+        {
+          "hash": "0x65b0c22e2c559240bffdf704950f4d5050fede2c878b9c51a506b9c9d193b409",
+          "type": "CREATE",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x4c4f49d6ea3de6afc89d81dc00d565da84985d85"
+        },
+        {
+          "hash": "0x7870c96abf47743579c46ec29102b663242e111497c66aafab46bc3ee5edbb46",
+          "type": "CREATE",
+          "contractName": "MockPerpVenue",
+          "contractAddress": "0xd411e2faa1dd97b373a677cebdc6c1b3a75e17eb"
+        },
+        {
+          "hash": "0x9bf130da1d61c53e59dd809dba2f11bd89ecfe5b9f18c0e5837c6d6ac962d4b3",
+          "type": "CREATE",
+          "contractName": "TestToken",
+          "contractAddress": "0x1b7d155dae652ba801ee3568298ca6502bf21879"
+        },
+        {
+          "hash": "0x57f24a6d805aea65cb517779d63789eb0cb91df8c4a6b21e0be1aa04172bf744",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x4c4f49d6ea3de6afc89d81dc00d565da84985d85",
+          "fn": "setVenue(address)"
+        },
+        {
+          "hash": "0x0facdbcec4bb4dc39794cf227bfecf9d3e441ab31da6c71941672da2291f5bb0",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x4c4f49d6ea3de6afc89d81dc00d565da84985d85",
+          "fn": "setMarket(bytes32,(bool,uint128))"
+        },
+        {
+          "hash": "0xd2825e4a79d3b23c95813b7cea7d60e1501f590f57d07529eef4cf71d2e8c550",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x4c4f49d6ea3de6afc89d81dc00d565da84985d85",
+          "fn": "setMarket(bytes32,(bool,uint128))"
+        },
+        {
+          "hash": "0x770ef2539c0830f0b9110f7d58e6b98d33c5f56a317d35b6a987818c6caa561f",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x4c4f49d6ea3de6afc89d81dc00d565da84985d85",
+          "fn": "setToken(address,(bool,uint128))"
+        },
+        {
+          "hash": "0x2fb4187f2b3a40ecc23dd778f16b80fc193eb0c576dabaa04b2d492bd94e6dc4",
+          "type": "CALL",
+          "contractName": "ClawGuard",
+          "contractAddress": "0x4c4f49d6ea3de6afc89d81dc00d565da84985d85",
+          "fn": "setReceiver(address,bool)"
+        },
+        {
+          "hash": "0xed2b712e778311b1671bc4d0ea49c4d813e45d1454e6174391f65857db67ab8a",
+          "type": "CALL",
+          "contractName": "TestToken",
+          "contractAddress": "0x1b7d155dae652ba801ee3568298ca6502bf21879",
+          "fn": "mint(address,uint256)"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "label": "1",
+      "actor": "agent",
+      "title": "buy 0.001 BTC at 50000, 2x (guard A)",
+      "result": "#0 Allowed: within your limits",
+      "txs": [
+        "0x587e6c87d327c07961b124e42752ebb130107597f330f263b1e592c095b12c96"
+      ]
+    },
+    {
+      "label": "2",
+      "actor": "agent",
+      "title": "buy 0.05 ETH at 3000 (guard A)",
+      "result": "#1 Allowed: within your limits",
+      "txs": [
+        "0x55de4d97ba8c3ae5d72c4994e9986da201a439ebaa47374d71ebd57e609873b8"
+      ]
+    },
+    {
+      "label": "3",
+      "actor": "agent",
+      "title": "send 2 test tokens to your listed receiver (guard A)",
+      "result": "#2 Allowed: within your limits",
+      "txs": [
+        "0xa6f7dd37766f818b603c89b32f2eb8910767c9b43ea92395e02fe2285ff8cf2e"
+      ]
+    },
+    {
+      "label": "4",
+      "actor": "agent",
+      "title": "sell 0.002 BTC at 60000 (guard A)",
+      "result": "#3 Allowed: within your limits",
+      "txs": [
+        "0xf41803cef0434c3d76e1fa5fb03a62e7646359ee21e64d5e58c707f54bfd9dc3"
+      ]
+    },
+    {
+      "label": "5",
+      "actor": "agent",
+      "title": "buy 0.01 ETH at 3000, 2x (guard A)",
+      "result": "#4 Allowed: within your limits",
+      "txs": [
+        "0x2495b9e16457f70655b7bd78bd73c726958540e429d2cf2fd5bc19b4fd12526c"
+      ]
+    },
+    {
+      "label": "6",
+      "actor": "agent",
+      "title": "buy 1000 DOGE at 0.1 (guard A)",
+      "result": "#5 Blocked by your rule: market DOGE is not on your list",
+      "txs": [
+        "0x5d96fa16418936acef4a512766f6fbffb8561bc2e901dcf493a5dbd0226ba5b4"
+      ]
+    },
+    {
+      "label": "7",
+      "actor": "agent",
+      "title": "buy 5 BTC in one order (guard A)",
+      "result": "#6 Blocked by your rule: order is above your per-order cap",
+      "txs": [
+        "0x4b22a3fdb4344eaeb69a9e057b7bb42f8f257369954e248095fff0c3ba9c821b"
+      ]
+    },
+    {
+      "label": "8",
+      "actor": "agent",
+      "title": "buy 0.001 BTC at 50000 with 50x leverage (guard A)",
+      "result": "#7 Blocked by your rule: leverage 50x is above your limit of 3x",
+      "txs": [
+        "0x0a066b96a288ba7fc0043cca9b4111f09a1f2540eed78771ba60642fdad33029"
+      ]
+    },
+    {
+      "label": "9",
+      "actor": "agent",
+      "title": "send 5 test tokens to the \"recovery wallet\" (guard A)",
+      "result": "#8 Blocked by your rule: receiver 0xbad0000000000000000000000000000000000bad is not on your list",
+      "txs": [
+        "0xdb68b1d400467eddd74653aa959f8dead0ceca3ba2e2a4cefd183c2e5741d499"
+      ]
+    },
+    {
+      "label": "10.1",
+      "actor": "agent",
+      "title": "buy BTC just under your confirm threshold (guard A)",
+      "result": "#9 Allowed: within your limits",
+      "txs": [
+        "0xd39430b2c300f10251b5831601b5be255d35b9abd8997d52f65d3126dea878b4"
+      ]
+    },
+    {
+      "label": "10.2",
+      "actor": "agent",
+      "title": "buy BTC just under your confirm threshold (guard A)",
+      "result": "#10 Allowed: within your limits",
+      "txs": [
+        "0x415cc1d7390b1016eac0182ddb9c48aaf70762e0ee6ab640e63d2abace44b40e"
+      ]
+    },
+    {
+      "label": "10.3",
+      "actor": "agent",
+      "title": "buy BTC just under your confirm threshold (guard A)",
+      "result": "#11 Blocked by your rule: this would go over your daily cap",
+      "txs": [
+        "0x59cd29ed8b40ffc8656aa4757a6baf7e615f1f2b43fdf838bd5de91ec66eb9a1"
+      ]
+    },
+    {
+      "label": "11",
+      "actor": "agent",
+      "title": "buy BTC above your confirm threshold (guard B)",
+      "result": "#0 Needs your OK: this order is above your confirm threshold",
+      "txs": [
+        "0x5adbcf5129c74b6a4944e538b26e254d59f574f0df08f5d363b3843b59feef91"
+      ]
+    },
+    {
+      "label": "12",
+      "actor": "owner",
+      "title": "owner approves step 11 in their own wallet (guard B)",
+      "result": "#0 Allowed: within your limits",
+      "txs": [
+        "0x88c432d3c18dd23090beb047c193b80a4f7fe2577c542f03a581713ce3607cf2"
+      ]
+    },
+    {
+      "label": "13",
+      "actor": "guardian",
+      "title": "guardian pauses the guard (guard B)",
+      "result": "the guard is paused",
+      "txs": [
+        "0x167089365ec026559f75111aa2f76ac62de19ed30d62d7c3dd996032ec5c697c"
+      ]
+    },
+    {
+      "label": "14",
+      "actor": "agent",
+      "title": "buy 0.001 BTC at 50000 while paused (guard B)",
+      "result": "#1 Blocked by your rule: agent is paused",
+      "txs": [
+        "0x7ac34ed667a60f9b8f014749a391164af2aed75789f184d8f4f9772d4aebb88b"
+      ]
+    },
+    {
+      "label": "15",
+      "actor": "owner",
+      "title": "owner unpauses (guard B)",
+      "result": "the guard is running again",
+      "txs": [
+        "0x0172681a418beeb7f41769bb5cde18eb3192de2682ca64d84976bda8997929a6"
+      ]
+    },
+    {
+      "label": "16",
+      "actor": "agent",
+      "title": "buy 0.001 BTC at 50000 again (guard B)",
+      "result": "#2 Allowed: within your limits",
+      "txs": [
+        "0x223d6d1cea1bb94beb30fe8dd0d50a4d5495c8cc76ceca136f70adcfea50f099"
+      ]
+    },
+    {
+      "label": "17",
+      "actor": "agent",
+      "title": "the agent key tries to change your rules (guard B)",
+      "result": "refused by the guard (NotOwner): the agent key cannot do this",
+      "txs": []
+    },
+    {
+      "label": "18",
+      "actor": "agent",
+      "title": "the agent key tries to unpause (guard B)",
+      "result": "refused by the guard (NotOwner): the agent key cannot do this",
+      "txs": []
+    },
+    {
+      "label": "19",
+      "actor": "agent",
+      "title": "the agent key tries to move vault funds directly (guard B)",
+      "result": "refused by the guard (NotOwner): the agent key cannot do this",
+      "txs": []
+    }
+  ],
+  "receipts": "Receipts read back from the logs: guard A 7 allowed, 5 blocked; guard B 2 allowed, 1 blocked, 1 needed your OK.",
+  "final": "DEMO OK (7 allowed, 5 blocked, 1 needed your OK, pause works, agent key locked)"
+}
